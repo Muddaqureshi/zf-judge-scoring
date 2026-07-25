@@ -576,12 +576,21 @@ $("#clrCode").onclick=()=>{ if(!confirm("Remove all imported judges?"))return; D
 function drawMerge(){
   const mine=myPayload();
   const judges=[[DB.judge||"You (this device)",mine.t]].concat(Object.entries(DB.imports));
-  const names=[...new Set(judges.flatMap(([,t])=>Object.keys(t)))];
+  // Match team names loosely so judges typing "Team Falcon" / "falcon" still line up.
+  const norm=x=>String(x).toLowerCase().trim().replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," ").replace(/^team\s+/,"");
+  const label={},variants={};
+  judges.forEach(([,t])=>Object.keys(t).forEach(k=>{
+    const n=norm(k); if(!label[n])label[n]=k;
+    (variants[n]=variants[n]||new Set()).add(k.trim());
+  }));
+  const names=Object.keys(label);
+  const pick=(t,n)=>{ const k=Object.keys(t).find(x=>norm(x)===n); return k?t[k]:null; };
   if(judges.length<2&&!names.length){ $("#mergeWrap").innerHTML=""; return; }
   const rows=names.map(n=>{
-    const per=judges.map(([,t])=>t[n]?t[n].p:null);
+    const per=judges.map(([,t])=>{const e=pick(t,n);return e?e.p:null});
     const got=per.filter(v=>v!==null);
-    return {n,per,avg:got.length?got.reduce((a,b)=>a+b,0)/got.length:null,cnt:got.length};
+    return {n,disp:label[n],vars:[...variants[n]],
+            per,avg:got.length?got.reduce((a,b)=>a+b,0)/got.length:null,cnt:got.length};
   }).sort((a,b)=>(b.avg||0)-(a.avg||0));
   $("#mergeWrap").innerHTML=`<div class="tw"><table>
     <thead><tr><th class="num">#</th><th>Team</th>
@@ -591,7 +600,7 @@ function drawMerge(){
       const got=r.per.filter(v=>v!==null);
       const spread=got.length>1?(Math.max(...got)-Math.min(...got)).toFixed(1):"—";
       const flag=got.length>1&&(Math.max(...got)-Math.min(...got))>=15;
-      return `<tr><td class="num">${i+1}</td><td><b>${esc(r.n)}</b>${r.cnt<judges.length?' <span class="badge">'+r.cnt+' of '+judges.length+'</span>':""}</td>
+      return `<tr><td class="num">${i+1}</td><td><b>${esc(r.disp)}</b>${r.cnt<judges.length?' <span class="badge">'+r.cnt+' of '+judges.length+'</span>':""}${r.vars.length>1?'<br><span class="sub">matched: '+r.vars.map(esc).join(" · ")+'</span>':""}</td>
       ${r.per.map(v=>`<td class="num">${v===null?'<span class="sub">—</span>':v.toFixed(1)}</td>`).join("")}
       <td class="num"><b>${r.avg!==null?r.avg.toFixed(1):"—"}</b></td>
       <td class="num" ${flag?'style="color:var(--warn)"':""}>${spread}${flag?" ⚠":""}</td></tr>`;
