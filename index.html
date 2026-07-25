@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feed the Future Challenge — Judge Scoring Sheet</title>
+<style>
+:root{
+  --bg:#0e1116; --panel:#161b22; --panel2:#1c232c; --line:#2b3440;
+  --tx:#e6edf3; --dim:#9aa7b4; --faint:#6e7d8d;
+  --acc:#2f9e6e; --acc2:#3fb883; --warn:#d99a2b; --bad:#d9544d;
+  --b1:#3b82f6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:90px}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}
+a{color:var(--acc2)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+
+/* ---------- header ---------- */
+header{background:linear-gradient(135deg,#12331f,#0e1116 62%);border-bottom:1px solid var(--line);padding:16px 0 14px;position:sticky;top:0;z-index:60;backdrop-filter:blur(8px)}
+.hrow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-size:19px;font-weight:700}
+.brand small{display:block;font-size:11.5px;color:var(--dim);font-weight:500;letter-spacing:.04em;text-transform:uppercase;margin-top:2px}
+.spacer{flex:1}
+
+/* timer */
+.timer{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.tdisp{font-variant-numeric:tabular-nums;font-size:22px;font-weight:700;min-width:78px;text-align:center;letter-spacing:.02em}
+.tdisp.warn{color:var(--warn)}.tdisp.bad{color:var(--bad)}
+.tlbl{font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--tx);padding:7px 12px;transition:.12s}
+button:hover{border-color:var(--acc);background:#22303a}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.p:hover{background:var(--acc2)}
+button.sm{padding:4px 9px;font-size:13px}
+button.gh{background:transparent}
+
+/* ---------- tabs ---------- */
+nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-top:14px;overflow-x:auto}
+nav.tabs button{border:none;background:none;border-radius:0;border-bottom:2px solid transparent;color:var(--dim);padding:9px 14px;white-space:nowrap;font-size:14px}
+nav.tabs button:hover{color:var(--tx);background:none}
+nav.tabs button.on{color:var(--tx);border-bottom-color:var(--acc);font-weight:600}
+
+section{display:none;padding-top:22px}
+section.on{display:block}
+
+/* ---------- team bar ---------- */
+.teambar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+select,input[type=text],textarea{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+select:focus,input:focus,textarea:focus{outline:none;border-color:var(--acc)}
+textarea{width:100%;resize:vertical;line-height:1.5}
+
+/* ---------- score cards ---------- */
+.crit{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px 16px;margin-bottom:13px}
+.ctop{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.cname{font-size:16.5px;font-weight:650}
+.wt{background:#1f2d25;color:var(--acc2);border:1px solid #2c4536;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:650;white-space:nowrap}
+.cdesc{color:var(--dim);font-size:13.5px;margin:7px 0 0}
+.cpts{margin:9px 0 0;padding-left:18px;color:var(--dim);font-size:13px}
+.cpts li{margin:3px 0}
+.scale{display:flex;gap:6px;margin-top:13px;flex-wrap:wrap}
+.scale button{flex:1;min-width:92px;padding:9px 4px;text-align:center;background:var(--panel2);line-height:1.25}
+.scale button b{display:block;font-size:17px}
+.scale button span{font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.04em}
+.scale button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.scale button.on span{color:#dff3e8}
+.cnote{margin-top:10px}
+
+/* ---------- live total ---------- */
+.dock{position:fixed;left:0;right:0;bottom:0;background:rgba(14,17,22,.96);border-top:1px solid var(--line);backdrop-filter:blur(10px);z-index:70;padding:11px 0}
+.dockin{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.tot{font-size:31px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1}
+.tot small{font-size:14px;color:var(--faint);font-weight:500}
+.totlbl{font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.07em}
+.bar{flex:1;min-width:180px;height:9px;background:var(--panel2);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));width:0;transition:.25s}
+.pill{font-size:12px;color:var(--dim);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:4px 11px}
+
+/* ---------- tables ---------- */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--faint);font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:hover{background:#141a21}
+.tw{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+
+/* ---------- checklist ---------- */
+.chk{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 4px;margin-bottom:16px}
+.chk label{display:flex;gap:11px;align-items:flex-start;padding:8px 12px;border-radius:8px;cursor:pointer}
+.chk label:hover{background:var(--panel2)}
+.chk input{margin-top:3px;width:17px;height:17px;accent-color:var(--acc);flex:none}
+.chk .n{font-weight:600;font-size:14px}
+.chk .d{color:var(--dim);font-size:13px;display:block;margin-top:1px}
+.chk label.done .n{color:var(--faint);text-decoration:line-through}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:15px}
+.card h3{font-size:15.5px;margin-bottom:8px}
+.card ul{margin:0;padding-left:19px;color:var(--dim);font-size:13.8px}
+.card li{margin:5px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.flag{border-left:3px solid var(--bad)}
+.good{border-left:3px solid var(--acc)}
+.warnc{border-left:3px solid var(--warn)}
+.sub{color:var(--faint);font-size:12.5px}
+.hint{background:#16212c;border:1px solid #24384a;border-left:3px solid var(--b1);border-radius:10px;padding:12px 15px;margin-bottom:16px;font-size:14px;color:#c5d6e5}
+kbd{background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-size:12px;font-family:ui-monospace,Menlo,monospace}
+h2.sec{font-size:20px;margin:26px 0 12px}
+h2.sec:first-child{margin-top:0}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 15px;margin-bottom:9px}
+.q b{display:block;margin-bottom:4px;font-size:14.5px}
+.q span{color:var(--dim);font-size:13px}
+.badge{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 7px;font-size:11px;color:var(--dim);margin-right:6px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="wrap">
+  <div class="hrow">
+    <div class="brand">Feed the Future Challenge — Judge Scoring
+      <small>Zakat Foundation of America × Middlesex County, NJ</small></div>
+    <div class="spacer"></div>
+    <input type="text" id="judgeName" placeholder="Your name (judge)" style="width:150px" title="Shown on your exported score code">
+    <div class="timer">
+      <div>
+        <div class="tdisp" id="td">7:00</div>
+        <div class="tlbl" id="tlbl" style="text-align:center">Pitch</div>
+      </div>
+      <button class="sm" id="tgo">Start</button>
+      <button class="sm gh" id="trs">Reset</button>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="on" data-t="score">Score a Team</button>
+    <button data-t="deck">Deck Checklist</button>
+    <button data-t="ref">Rubric &amp; Reference</button>
+    <button data-t="qs">Questions to Ask</button>
+    <button data-t="board">Leaderboard</button>
+  </nav>
+</div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ SCORE ============ -->
+<section class="on" id="s-score">
+  <div class="teambar">
+    <select id="teamSel" style="min-width:200px"></select>
+    <input type="text" id="newTeam" placeholder="Add team name…" style="width:190px">
+    <button id="addTeam">+ Add</button>
+    <span class="spacer"></span>
+    <button class="sm" id="delTeam">Delete team</button>
+    <button class="sm" id="resetScores">Clear scores</button>
+  </div>
+
+  <div class="hint">
+    Score each criterion <b>1&ndash;5</b>. Weights are applied automatically &mdash; you never do the maths.
+    Everything saves in this browser instantly, so you can close the laptop between teams.
+    Press <kbd>1</kbd>&ndash;<kbd>5</kbd> to score the highlighted criterion, <kbd>&darr;</kbd> to move on.
+  </div>
+
+  <div id="crits"></div>
+
+  <div class="card">
+    <h3>Overall notes &mdash; what you'll say in deliberation</h3>
+    <textarea id="ovNotes" rows="4" placeholder="One line on the strongest thing they did, one line on the weakest. Write it now — you will not remember it after team 6."></textarea>
+  </div>
+</section>
+
+<!-- ============ DECK CHECKLIST ============ -->
+<section id="s-deck">
+  <div class="hint">The brief mandates <b>11 slides in this exact order</b>. Missing or thin sections are the fastest,
+  most defensible way to separate teams that look equally polished. Tick as you see each one.</div>
+  <div class="chk" id="deckChk"></div>
+  <div class="card warnc">
+    <h3>How to convert this into a score</h3>
+    <ul>
+      <li><b>All 11 present and substantive</b> &rarr; no deduction; judge purely on quality.</li>
+      <li><b>Present but thin</b> (e.g. a budget slide with three round numbers) &rarr; that is a <i>Fit</i> or <i>Data</i> problem, not a Presentation one. Score it in the right box.</li>
+      <li><b>Missing entirely</b> &rarr; cap the related criterion at 3. Slides 6 and 11 are the ones teams skip most.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ REFERENCE ============ -->
+<section id="s-ref">
+  <h2 class="sec">The five criteria</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Criterion</th><th class="num">Weight</th><th>What a strong response looks like</th></tr></thead>
+    <tbody id="refTbl"></tbody>
+  </table></div>
+
+  <h2 class="sec">Non-negotiable constraints &mdash; check every recommendation against these</h2>
+  <div class="grid2">
+    <div class="card flag">
+      <h3>The trap: the Yusuf Islahi Center</h3>
+      <ul>
+        <li>The Center <b>cannot</b> be a public point of service or distribution location.</li>
+        <li>It <b>may</b> be used behind the scenes: storage, volunteer training, kit assembly, logistics.</li>
+        <li class="sub">If a team distributes food at the Center, they broke the single most important rule in the brief. That is a hard ceiling on <b>ZF Operational Fit</b>.</li>
+      </ul>
+    </div>
+    <div class="card flag">
+      <h3>The other four</h3>
+      <ul>
+        <li><b>Budget:</b> $15,000 pilot, covering operations, materials, outreach and logistics.</li>
+        <li><b>Staffing:</b> small part-time volunteer team, limited paid staff.</li>
+        <li><b>Geography:</b> anchored to Middlesex County, NJ.</li>
+        <li><b>Timeline:</b> launchable within 6&ndash;12 months; rollout shown at Month 1 / 3 / 6.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 class="sec">The four datasets &mdash; did they actually use them?</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Dataset</th><th>What it proves</th><th>Listen for</th></tr></thead>
+    <tbody>
+      <tr><td><b>NJ SNAP Participation</b><br><span class="sub">NJ Dept. of Human Services</span></td>
+        <td>Where documented need is greatest, by municipality / ZIP.</td>
+        <td>Named municipalities with actual enrollment figures &mdash; not "urban areas."</td></tr>
+      <tr><td><b>USDA Food Access Atlas</b><br><span class="sub">USDA ERS</span></td>
+        <td>Food-desert tracts, supermarket access, low-income/low-access flags.</td>
+        <td>Used to <i>confirm</i> that high-SNAP areas are also food deserts.</td></tr>
+      <tr><td><b>NJ 211 Food Directory</b><br><span class="sub">NJ 211 / United Way</span></td>
+        <td>What food resources already exist &mdash; and where they don't.</td>
+        <td>A named gap, plus who ZF should partner with rather than duplicate.</td></tr>
+      <tr><td><b>Community Demographics</b><br><span class="sub">U.S. Census / ACS</span></td>
+        <td>Income, poverty, household size, <b>language</b>, <b>vehicle access</b>.</td>
+        <td>Language and transport shaping <i>how</i> they distribute, not just who.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="card good" style="margin-top:14px">
+    <h3>The insight the brief is really fishing for</h3>
+    <ul>
+      <li>The brief tells teams outright: <b>"the gap between SNAP need and NJ 211 resources is your most important insight."</b></li>
+      <li>A team that overlays those two and names an underserved municipality has done the intended analysis. That is a <b>5</b> on Data.</li>
+      <li>A team that lists four datasets on a slide but draws one conclusion from one of them is a <b>2&ndash;3</b>, however polished the deck.</li>
+      <li>Ask yourself the brief's own test: <i>what does this tell ZF that they could not have guessed without the data?</i></li>
+    </ul>
+  </div>
+
+  <h2 class="sec">Frameworks they were taught</h2>
+  <div class="grid2">
+    <div class="card"><h3>Problem Tree</h3><ul><li>Separates symptoms from root causes.</li><li>Slide 2 should show root causes, not restate that hunger exists.</li></ul></div>
+    <div class="card"><h3>How Might We</h3><ul><li>They were told to generate <b>at least 5</b> HMW statements.</li><li>Feeds <b>Creativity &amp; Structured Thinking</b>.</li></ul></div>
+    <div class="card"><h3>SWOT</h3><ul><li>Should honestly name ZF's weaknesses: no local network, no NJ donor base, no partner relationships.</li></ul></div>
+    <div class="card"><h3>Prioritization Matrix</h3><ul><li>Impact &times; Feasibility. The brief says <b>"in your presentation, show this matrix."</b></li><li>Missing matrix &rarr; they cannot score above 3 on Creativity.</li></ul></div>
+  </div>
+
+  <h2 class="sec">Pitch format</h2>
+  <div class="card">
+    <ul>
+      <li><b>10 minutes total</b> &mdash; 7 minutes presentation + 3 minutes Q&amp;A.</li>
+      <li><b>All team members must speak.</b> This is explicit in "All members contribute meaningfully" under Presentation.</li>
+      <li>Slides are a visual aid &mdash; reading from them is a Presentation deduction.</li>
+      <li>Panel of three: a ZF program representative, a Big 4 / consulting professional, and a Big Tech / industry expert.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ QUESTIONS ============ -->
+<section id="s-qs">
+  <div class="hint">You have <b>3 minutes</b>. Ask two questions, not five. Pick the one that tests their weakest
+  criterion, then the brief's signature question. The brief warns teams you will push on
+  <b>data sources, budget assumptions, and implementation</b>.</div>
+
+  <h2 class="sec">The one the brief tells them to prepare for</h2>
+  <div class="q" style="border-color:var(--acc)"><b>"Why should ZF do this in Month 1 and not Month 6?"</b>
+  <span>The brief states the strongest teams will have an answer. If they fumble it, they did not read carefully.
+  A good answer names a sequencing reason &mdash; a partner window, a seasonal need, a trust-building step that must come first.</span></div>
+
+  <h2 class="sec">If their data work looked thin</h2>
+  <div class="q"><b>"Which municipality has the widest gap between SNAP need and existing 211 resources &mdash; and what is the number?"</b>
+  <span>This is the brief's core intended insight. Fluent answer &rarr; 5. Vague answer &rarr; they used the data decoratively.</span></div>
+  <div class="q"><b>"What did the data tell you that surprised you?"</b>
+  <span>Tests genuine analysis. A team that only confirmed what they assumed did not really look.</span></div>
+  <div class="q"><b>"Where did that figure come from, and what year is it?"</b>
+  <span>AI-assisted work invents plausible SNAP numbers. Sourcing should be instant.</span></div>
+
+  <h2 class="sec">If their plan looked expensive or vague</h2>
+  <div class="q"><b>"Walk me through the largest line in your $15,000 budget. How did you price it?"</b>
+  <span>Food cost per family, transport and storage are where unrealistic plans break.</span></div>
+  <div class="q"><b>"What is the per-family cost, and how many families does the pilot actually serve?"</b>
+  <span>Two numbers that must reconcile with the budget. They often don't.</span></div>
+  <div class="q"><b>"Who physically does the work on distribution day, and how many volunteers do you need?"</b>
+  <span>Tests the lean-team constraint. "Volunteers" without a number is not a plan.</span></div>
+
+  <h2 class="sec">If they ignored a constraint</h2>
+  <div class="q" style="border-color:var(--bad)"><b>"Your distribution happens where, exactly? The Center can't be a point of service."</b>
+  <span>Use only if they appear to have broken it. Give them a chance to clarify before you penalise.</span></div>
+  <div class="q"><b>"You have no staff in NJ and no partner list. Who is your first phone call?"</b>
+  <span>Tests whether they understand ZF is starting from zero.</span></div>
+
+  <h2 class="sec">If they were strong &mdash; separate the top two</h2>
+  <div class="q"><b>"What is the single biggest reason this pilot fails, and what is your early warning sign?"</b>
+  <span>Distinguishes teams that listed risks from teams that genuinely stress-tested.</span></div>
+  <div class="q"><b>"What would you have done differently with another $15,000? With another month?"</b>
+  <span>Reveals whether the recommendation was chosen or merely landed on.</span></div>
+  <div class="q"><b>"Which option did you reject, and what would have had to be true for you to pick it?"</b>
+  <span>Directly tests the Prioritization Matrix. Strong teams answer immediately.</span></div>
+</section>
+
+<!-- ============ BOARD ============ -->
+<section id="s-board">
+  <div class="teambar">
+    <button class="p" id="exp">Download CSV</button>
+    <button id="cpy">Copy summary</button>
+    <span class="spacer"></span>
+    <span class="pill" id="savedNote">Saved locally in this browser</span>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th class="num">#</th><th>Team</th>
+      <th class="num">Impact<br><span class="sub">30%</span></th>
+      <th class="num">Data<br><span class="sub">25%</span></th>
+      <th class="num">Present<br><span class="sub">20%</span></th>
+      <th class="num">ZF Fit<br><span class="sub">15%</span></th>
+      <th class="num">Creative<br><span class="sub">10%</span></th>
+      <th class="num">Total</th><th>Notes</th></tr></thead>
+    <tbody id="boardBody"></tbody>
+  </table></div>
+  <h2 class="sec">Combine all three judges</h2>
+  <div class="hint">Each judge scores on their own device, independently. To produce the panel result,
+  every judge clicks <b>Copy my score code</b> and sends it to you &mdash; then paste each one below.
+  Nothing is transmitted anywhere; the code is just your scores in text form.</div>
+  <div class="teambar">
+    <button class="p" id="mkCode">Copy my score code</button>
+    <input type="text" id="inCode" placeholder="Paste another judge's code here…" style="flex:1;min-width:240px">
+    <button id="addCode">Add judge</button>
+    <button class="sm" id="clrCode">Clear imported</button>
+  </div>
+  <div id="mergeWrap"></div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>Tie-breakers, in order</h3>
+    <ul>
+      <li><b>1. Impact Potential</b> &mdash; the heaviest criterion at 30%, and ZF's actual mission.</li>
+      <li><b>2. ZF Operational Fit</b> &mdash; a plan ZF cannot execute has no impact at all.</li>
+      <li><b>3. Quality of Analysis</b> &mdash; rewards the team that earned its answer.</li>
+      <li class="sub">The brief asks for a recommendation ZF "can act on the day after your presentation." When two teams tie, ask which deck you would hand to a ZF coordinator on Monday.</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="dock"><div class="wrap dockin">
+  <div>
+    <div class="totlbl">Weighted total</div>
+    <div class="tot"><span id="totV">&mdash;</span><small> / 100</small></div>
+  </div>
+  <div class="bar"><i id="totBar"></i></div>
+  <span class="pill" id="progPill">0 of 5 scored</span>
+  <span class="pill" id="teamPill"></span>
+  <button class="p" id="nextTeam">Save &amp; next team &rarr;</button>
+</div></div>
+
+<script>
+const CRITERIA=[
+ {k:"impact",n:"Impact Potential",w:30,
+  d:"The recommendation addresses a genuine, evidence-backed need in Middlesex County. Data justifies geographic and demographic priorities. Success metrics are specific and measurable.",
+  pts:["Names specific municipalities, backed by data — not \"underserved communities\"",
+       "Success metrics are countable and time-bound (e.g. \"150 households in 3 months\")",
+       "You can picture a real family who is better off because of this plan"]},
+ {k:"data",n:"Quality of Analysis &amp; Use of Data",w:25,
+  d:"The team uses data meaningfully. Insights are drawn from multiple datasets and connected to the recommendation. The analysis reveals something that was not obvious without looking at the data.",
+  pts:["Uses more than one dataset, and connects them to each other",
+       "The SNAP need vs. NJ 211 resource gap is the intended core insight",
+       "Reveals something non-obvious — not just \"poverty causes hunger\"",
+       "Sources and years are stated and hold up when questioned"]},
+ {k:"pres",n:"Presentation &amp; Communication",w:20,
+  d:"The pitch is clear, confident and well-organized. The team tells a compelling story, not just a list of facts. Slides support the narrative without being cluttered and provide a proof of concept. All members contribute meaningfully.",
+  pts:["A story with a throughline, not eleven disconnected slides",
+       "Slides support the speaker — they are not read aloud",
+       "<b>Every member speaks</b> — this is explicit in the rubric",
+       "Held to 7 minutes; handled Q&A without unravelling"]},
+ {k:"fit",n:"ZF Operational Fit",w:15,
+  d:"The recommendation respects ZF's real constraints: limited local staff, $15K pilot budget, 6-month timeline, starting from zero in NJ — and honors the facilities constraint.",
+  pts:["Budget totals ≤ $15,000 with credible, itemised lines",
+       "<b>Distribution does NOT happen at the Yusuf Islahi Center</b>",
+       "Executable by a small, part-time volunteer team",
+       "Month 1 / 3 / 6 rollout is concrete enough to hand to a coordinator"]},
+ {k:"crea",n:"Creativity &amp; Structured Thinking",w:10,
+  d:"The team explored multiple options before choosing one. Their HMW statements and Prioritization Matrix show genuine consideration of alternatives. The recommendation is non-obvious and well-reasoned.",
+  pts:["Prioritization Matrix is actually shown — the brief requires it",
+       "Real alternatives were weighed, not strawmen",
+       "The recommendation is non-obvious, and they can defend why"]}
+];
+const ANCH=[{v:1,l:"Missing"},{v:2,l:"Weak"},{v:3,l:"Adequate"},{v:4,l:"Strong"},{v:5,l:"Exceptional"}];
+const DECK=[
+ ["1","Title","Team name, members, and a one-sentence summary of the recommendation."],
+ ["2","Problem Definition","Problem Tree — root causes, not symptoms. Must include ≥1 data point."],
+ ["3","Who Is Most Affected?","SNAP + USDA + demographics. Names actual municipalities."],
+ ["4","What Already Exists?","NJ 211 map of current resources. Where are the gaps? Who to partner with?"],
+ ["5","Recommended Launch Strategy","Where to start, who first, what the first distribution looks like. NOT at the Center."],
+ ["6","Why This Strategy?","Prioritization Matrix — why this scores highest on impact and feasibility."],
+ ["7","How It Would Work","Realistic 6-month rollout: Month 1, 3, 6. Who does what."],
+ ["8","Budget Breakdown","Fits $15,000. Itemised. Tradeoffs acknowledged honestly."],
+ ["9","Risks &amp; Mitigations","≥2 realistic risks, each with a specific mitigation."],
+ ["10","How Will ZF Know It's Working?","2–3 specific, measurable success metrics."],
+ ["11","Proof of Concept","A demonstration of the solution in action — a walkthrough."]
+];
+const LS="zfjudge_v1";
+let DB=JSON.parse(localStorage.getItem(LS)||'null')||{teams:{},cur:"",deck:{}};
+if(!DB.deck)DB.deck={};
+const save=()=>localStorage.setItem(LS,JSON.stringify(DB));
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+
+function team(){ if(!DB.cur)return null; if(!DB.teams[DB.cur])DB.teams[DB.cur]={s:{},notes:""}; return DB.teams[DB.cur]; }
+function total(t){ if(!t)return null; let sum=0,n=0;
+  CRITERIA.forEach(c=>{const v=t.s[c.k]; if(v){sum+=(v/5)*c.w;n++}});
+  return {pts:sum,n:n}; }
+
+/* ---------- tabs ---------- */
+$$("nav.tabs button").forEach(b=>b.onclick=()=>{
+  $$("nav.tabs button").forEach(x=>x.classList.remove("on")); b.classList.add("on");
+  $$("section").forEach(s=>s.classList.remove("on")); $("#s-"+b.dataset.t).classList.add("on");
+  if(b.dataset.t==="board"){drawBoard();drawMerge();}
+});
+
+/* ---------- criteria ---------- */
+function drawCrits(){
+  const t=team();
+  $("#crits").innerHTML=CRITERIA.map((c,i)=>`
+   <div class="crit" data-i="${i}">
+     <div class="ctop"><div style="flex:1;min-width:220px">
+       <div class="cname">${c.n}</div>
+       <p class="cdesc">${c.d}</p>
+       <ul class="cpts">${c.pts.map(p=>`<li>${p}</li>`).join("")}</ul>
+     </div><span class="wt">${c.w}%</span></div>
+     <div class="scale">${ANCH.map(a=>`<button data-k="${c.k}" data-v="${a.v}"
+        class="${t&&t.s[c.k]===a.v?"on":""}"><b>${a.v}</b><span>${a.l}</span></button>`).join("")}</div>
+     <div class="cnote"><textarea rows="2" data-note="${c.k}"
+        placeholder="Evidence for this score — a phrase you can quote in deliberation">${t&&t.s["n_"+c.k]?esc(t.s["n_"+c.k]):""}</textarea></div>
+   </div>`).join("");
+  $$(".scale button").forEach(b=>b.onclick=()=>{
+    const t=team(); if(!t){alert("Add a team first.");return}
+    t.s[b.dataset.k]=+b.dataset.v; save();
+    b.parentElement.querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on"); refresh();
+  });
+  $$("[data-note]").forEach(a=>a.oninput=()=>{const t=team(); if(t){t.s["n_"+a.dataset.note]=a.value;save()}});
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- refresh ---------- */
+function refresh(){
+  const t=team(), r=total(t);
+  $("#teamPill").textContent=DB.cur||"No team selected";
+  if(!t||!r||r.n===0){$("#totV").textContent="—";$("#totBar").style.width="0";$("#progPill").textContent="0 of 5 scored";}
+  else{
+    $("#totV").textContent=r.pts.toFixed(1);
+    $("#totBar").style.width=r.pts+"%";
+    $("#progPill").textContent=r.n+" of 5 scored"+(r.n<5?" — incomplete":"");
+  }
+  $("#ovNotes").value=t?t.notes||"":"";
+}
+
+/* ---------- teams ---------- */
+function drawTeams(){
+  const ks=Object.keys(DB.teams);
+  $("#teamSel").innerHTML=ks.length?ks.map(k=>`<option ${k===DB.cur?"selected":""}>${esc(k)}</option>`).join("")
+    :`<option value="">— no teams yet —</option>`;
+}
+$("#addTeam").onclick=()=>{
+  const v=$("#newTeam").value.trim(); if(!v)return;
+  if(!DB.teams[v])DB.teams[v]={s:{},notes:""};
+  DB.cur=v; $("#newTeam").value=""; save(); drawTeams(); drawCrits(); drawDeck(); refresh();
+};
+$("#newTeam").onkeydown=e=>{if(e.key==="Enter")$("#addTeam").click()};
+$("#teamSel").onchange=e=>{DB.cur=e.target.value;save();drawCrits();drawDeck();refresh();hilite(0)};
+$("#delTeam").onclick=()=>{
+  if(!DB.cur)return; if(!confirm(`Delete "${DB.cur}" and its scores?`))return;
+  delete DB.teams[DB.cur]; DB.cur=Object.keys(DB.teams)[0]||""; save(); drawTeams(); drawCrits(); drawDeck(); refresh();
+};
+$("#resetScores").onclick=()=>{
+  const t=team(); if(!t)return; if(!confirm("Clear all scores and notes for "+DB.cur+"?"))return;
+  t.s={}; t.notes=""; save(); drawCrits(); refresh();
+};
+$("#ovNotes").oninput=e=>{const t=team(); if(t){t.notes=e.target.value;save()}};
+$("#nextTeam").onclick=()=>{
+  const ks=Object.keys(DB.teams); if(!ks.length)return;
+  const i=ks.indexOf(DB.cur);
+  if(i<ks.length-1){DB.cur=ks[i+1];save();drawTeams();drawCrits();drawDeck();refresh();hilite(0);
+    window.scrollTo({top:0,behavior:"smooth"});}
+  else{$$("nav.tabs button").find(b=>b.dataset.t==="board").click();}
+  resetTimer();
+};
+
+/* ---------- deck checklist ---------- */
+function drawDeck(){
+  $("#deckChk").innerHTML=DECK.map(([n,t,d])=>`
+   <label class="${DB.deck[DB.cur+"|"+n]?"done":""}">
+     <input type="checkbox" data-d="${n}" ${DB.deck[DB.cur+"|"+n]?"checked":""}>
+     <span><span class="n">Slide ${n} — ${t}</span><span class="d">${d}</span></span></label>`).join("");
+  $$("[data-d]").forEach(c=>c.onchange=()=>{
+    DB.deck[DB.cur+"|"+c.dataset.d]=c.checked; save();
+    c.closest("label").classList.toggle("done",c.checked);
+  });
+}
+
+/* ---------- reference table ---------- */
+$("#refTbl").innerHTML=CRITERIA.map(c=>
+  `<tr><td><b>${c.n}</b></td><td class="num"><span class="wt">${c.w}%</span></td><td>${c.d}</td></tr>`).join("");
+
+/* ---------- board ---------- */
+function drawBoard(){
+  const rows=Object.entries(DB.teams).map(([k,t])=>({k,t,r:total(t)}))
+    .sort((a,b)=>(b.r?b.r.pts:0)-(a.r?a.r.pts:0));
+  $("#boardBody").innerHTML=rows.length?rows.map((x,i)=>{
+    const g=k=>x.t.s[k]?x.t.s[k]:"—";
+    return `<tr><td class="num">${i+1}</td><td><b>${esc(x.k)}</b>${x.r.n<5?' <span class="badge">incomplete</span>':""}</td>
+      <td class="num">${g("impact")}</td><td class="num">${g("data")}</td><td class="num">${g("pres")}</td>
+      <td class="num">${g("fit")}</td><td class="num">${g("crea")}</td>
+      <td class="num"><b>${x.r.n?x.r.pts.toFixed(1):"—"}</b></td>
+      <td class="sub">${esc(x.t.notes||"").slice(0,110)}</td></tr>`}).join("")
+    :`<tr><td colspan="9" class="sub" style="padding:20px">No teams scored yet.</td></tr>`;
+}
+$("#exp").onclick=()=>{
+  const rows=[["Team","Impact/5","Data/5","Presentation/5","ZF Fit/5","Creativity/5","Weighted Total/100","Notes"]];
+  Object.entries(DB.teams).forEach(([k,t])=>{const r=total(t);
+    rows.push([k,t.s.impact||"",t.s.data||"",t.s.pres||"",t.s.fit||"",t.s.crea||"",r.n?r.pts.toFixed(1):"",(t.notes||"").replace(/\n/g," ")]);});
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download="ZF_JudgeScores_"+new Date().toISOString().slice(0,10)+".csv"; a.click();
+};
+$("#cpy").onclick=()=>{
+  const rows=Object.entries(DB.teams).map(([k,t])=>({k,r:total(t),t}))
+    .sort((a,b)=>b.r.pts-a.r.pts);
+  const txt=rows.map((x,i)=>`${i+1}. ${x.k} — ${x.r.pts.toFixed(1)}/100`+(x.t.notes?`\n   ${x.t.notes}`:"")).join("\n");
+  navigator.clipboard.writeText(txt).then(()=>{
+    $("#savedNote").textContent="Copied to clipboard";
+    setTimeout(()=>$("#savedNote").textContent="Saved locally in this browser",2000);
+  });
+};
+
+/* ---------- share / merge ---------- */
+if(!DB.imports)DB.imports={};
+if(!DB.judge)DB.judge="";
+$("#judgeName").value=DB.judge;
+$("#judgeName").oninput=e=>{DB.judge=e.target.value;save()};
+
+function myPayload(){
+  const t={};
+  Object.entries(DB.teams).forEach(([k,v])=>{
+    const r=total(v); if(r.n) t[k]={s:{impact:v.s.impact||0,data:v.s.data||0,pres:v.s.pres||0,fit:v.s.fit||0,crea:v.s.crea||0},p:+r.pts.toFixed(1)};
+  });
+  return {j:DB.judge||"Judge",t:t};
+}
+const enc=o=>"ZFJ1."+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+function dec(c){
+  try{ c=String(c).trim(); if(!c.startsWith("ZFJ1."))return null;
+    const o=JSON.parse(decodeURIComponent(escape(atob(c.slice(5)))));
+    return (o&&o.t&&typeof o.t==="object")?o:null; }catch(e){return null}
+}
+$("#mkCode").onclick=()=>{
+  if(!DB.judge){ $("#judgeName").focus(); alert("Enter your name in the header first — it labels your column."); return; }
+  const code=enc(myPayload());
+  navigator.clipboard.writeText(code).then(()=>{
+    $("#savedNote").textContent="Score code copied — send it to the lead judge";
+    setTimeout(()=>$("#savedNote").textContent="Saved locally in this browser",2600);
+  },()=>prompt("Copy this code:",code));
+};
+$("#addCode").onclick=()=>{
+  const o=dec($("#inCode").value);
+  if(!o){alert("That does not look like a valid score code. It should start with ZFJ1.");return}
+  const base=(o.j||"Judge").trim()||"Judge";
+  let n=base,i=2; while(DB.imports[n])n=base+" ("+(i++)+")";
+  DB.imports[n]=o.t; save(); $("#inCode").value=""; drawMerge();
+};
+$("#clrCode").onclick=()=>{ if(!confirm("Remove all imported judges?"))return; DB.imports={}; save(); drawMerge(); };
+
+function drawMerge(){
+  const mine=myPayload();
+  const judges=[[DB.judge||"You (this device)",mine.t]].concat(Object.entries(DB.imports));
+  const names=[...new Set(judges.flatMap(([,t])=>Object.keys(t)))];
+  if(judges.length<2&&!names.length){ $("#mergeWrap").innerHTML=""; return; }
+  const rows=names.map(n=>{
+    const per=judges.map(([,t])=>t[n]?t[n].p:null);
+    const got=per.filter(v=>v!==null);
+    return {n,per,avg:got.length?got.reduce((a,b)=>a+b,0)/got.length:null,cnt:got.length};
+  }).sort((a,b)=>(b.avg||0)-(a.avg||0));
+  $("#mergeWrap").innerHTML=`<div class="tw"><table>
+    <thead><tr><th class="num">#</th><th>Team</th>
+    ${judges.map(([j])=>`<th class="num">${esc(j)}</th>`).join("")}
+    <th class="num">Panel avg</th><th class="num">Spread</th></tr></thead><tbody>
+    ${rows.map((r,i)=>{
+      const got=r.per.filter(v=>v!==null);
+      const spread=got.length>1?(Math.max(...got)-Math.min(...got)).toFixed(1):"—";
+      const flag=got.length>1&&(Math.max(...got)-Math.min(...got))>=15;
+      return `<tr><td class="num">${i+1}</td><td><b>${esc(r.n)}</b>${r.cnt<judges.length?' <span class="badge">'+r.cnt+' of '+judges.length+'</span>':""}</td>
+      ${r.per.map(v=>`<td class="num">${v===null?'<span class="sub">—</span>':v.toFixed(1)}</td>`).join("")}
+      <td class="num"><b>${r.avg!==null?r.avg.toFixed(1):"—"}</b></td>
+      <td class="num" ${flag?'style="color:var(--warn)"':""}>${spread}${flag?" ⚠":""}</td></tr>`;
+    }).join("")}
+    </tbody></table></div>
+    <p class="sub" style="margin-top:9px">Ranked by panel average. A spread of <b>15+ points</b> is flagged &mdash;
+    that is where the panel genuinely disagrees and is worth talking through before you finalise.</p>`;
+}
+
+/* ---------- timer ---------- */
+let tv=420,ti=null,phase=0;
+function paint(){
+  const m=Math.floor(Math.abs(tv)/60),s=Math.abs(tv)%60;
+  const d=$("#td"); d.textContent=(tv<0?"-":"")+m+":"+String(s).padStart(2,"0");
+  d.className="tdisp"+(tv<0?" bad":tv<=60?" warn":"");
+  $("#tlbl").textContent=phase===0?"Pitch":"Q&A";
+}
+function resetTimer(){clearInterval(ti);ti=null;phase=0;tv=420;$("#tgo").textContent="Start";paint()}
+$("#tgo").onclick=()=>{
+  if(ti){clearInterval(ti);ti=null;$("#tgo").textContent="Resume";return}
+  $("#tgo").textContent="Pause";
+  ti=setInterval(()=>{tv--; if(tv===0&&phase===0){phase=1;tv=180;} paint();},1000);
+};
+$("#trs").onclick=resetTimer;
+
+/* ---------- keyboard ---------- */
+let focusIdx=0;
+document.addEventListener("keydown",e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(!$("#s-score").classList.contains("on"))return;
+  if(e.key>="1"&&e.key<="5"){
+    const c=CRITERIA[focusIdx]; if(!c)return;
+    const b=document.querySelector(`.scale button[data-k="${c.k}"][data-v="${e.key}"]`);
+    if(b){b.click(); hilite(focusIdx+1,true);}
+  }
+  if(e.key==="ArrowDown"){e.preventDefault();hilite(focusIdx+1,true)}
+  if(e.key==="ArrowUp"){e.preventDefault();hilite(focusIdx-1,true)}
+});
+function hilite(i,scroll){
+  const cs=$$(".crit"); if(!cs.length)return;
+  focusIdx=i=Math.max(0,Math.min(i,cs.length-1));
+  cs.forEach((c,j)=>c.style.borderColor=j===i?"var(--acc)":"var(--line)");
+  if(scroll&&cs[i].scrollIntoView)cs[i].scrollIntoView({block:"center",behavior:"smooth"});
+}
+
+/* ---------- init ---------- */
+if(!Object.keys(DB.teams).length){DB.teams["Team 1"]={s:{},notes:""};DB.cur="Team 1";save();}
+if(!DB.cur)DB.cur=Object.keys(DB.teams)[0];
+drawTeams();drawCrits();drawDeck();refresh();paint();hilite(0);drawMerge();
+$$("nav.tabs button").forEach(b=>{const o=b.onclick;b.onclick=e=>{o(e);if(b.dataset.t==="deck")drawDeck();}});
+</script>
+</body>
+</html>
